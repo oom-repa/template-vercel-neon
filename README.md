@@ -1,2 +1,28 @@
-# template-vercel-neon
-Šablona: Next.js + Neon (Auth, migrace) pro Vercel
+# NÁZEV APPKY
+
+Jednou větou: co appka dělá. Zadání: odkaz na Trello kartu.
+
+**Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle (jen query builder), Neon Auth (Managed Better Auth, e-mail + heslo). Hosting Vercel (`fra1`).
+
+## Struktura
+
+- `app/` – stránky, server actions (`app/actions.ts`), `app/api/health` (DB, poslední migrace, přítomnost proměnných)
+- `lib/db.ts` – Drizzle nad `pg` (připojení až při prvním dotazu); `lib/schema.ts` zrcadlí migrace
+- `lib/auth.ts` – Neon Auth: `currentUser()`, `requireUser()`; cookie secret se odvozuje z `DATABASE_URL`
+- `proxy.ts` – přihlášení vyžadováno všude kromě `publicRoutes`
+- `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (tabulka `_migrations`, na Vercelu jen při produkčním buildu); `seed.sql` + `npm run db:seed` – fiktivní data
+- `tests/*.test.ts` – `node --test`, jen hlavní tok
+
+## Spuštění
+
+```bash
+cp .env.example .env.local   # hodnoty z Neon konzole
+npm install
+npm run db:migrate && npm run db:seed
+npm run dev
+npm test && npm run lint && npm run build
+```
+
+## Nasazení (Vercel)
+
+Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, build command `npm run vercel-build`, proměnné z `.env.example` jako *sensitive*. V Neonu přidat produkční adresu do *Auth → trusted domains*. Postup krok za krokem: `PLAYBOOK.md` v `oom-repa/factory`.
