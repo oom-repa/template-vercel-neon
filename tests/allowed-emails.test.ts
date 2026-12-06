@@ -9,6 +9,7 @@ test("povolený e-mail i doména, bez ohledu na velikost písmen a mezery", () =
   assert.equal(isEmailAllowed("eva@MildBlue.cz", list), true);
   assert.equal(isEmailAllowed("eva@firma.cz", list), false);
   assert.equal(isEmailAllowed("eva@jinamildblue.cz", list), false);
+  assert.equal(isEmailAllowed("eva@mildblue.cz", "jan@firma.cz;@mildblue.cz"), true);
 });
 
 test("prázdný nebo chybějící seznam nepovolí nikoho", () => {
