@@ -10,6 +10,7 @@ Jednou větou: co appka dělá. Zadání: odkaz na Trello kartu.
 - `lib/db.ts` – Drizzle nad `pg` (připojení až při prvním dotazu); `lib/schema.ts` zrcadlí migrace
 - `lib/auth.ts` – Neon Auth: `currentUser()`, `requireUser()`, `isAdmin()`/`requireAdmin()` (admini = e-maily v env `ADMIN_EMAILS`); cookie secret se odvozuje z `DATABASE_URL`
 - `proxy.ts` – přihlášení vyžadováno všude kromě `publicRoutes`
+- `app/api/auth/[...path]` + `lib/allowed-emails.ts` – registrace jen pro e-maily nebo domény z env `ALLOWED_EMAILS` (čárkami, např. `jan@firma.cz,@mildblue.cz`); prázdné = nikdo se nezaregistruje, přihlášení existujících účtů funguje dál
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (tabulka `_migrations`, na Vercelu jen při produkčním buildu); `seed.sql` + `npm run db:seed` – fiktivní data
 - `tests/*.test.ts` – `node --test`, jen hlavní tok
 
@@ -25,4 +26,4 @@ npm test && npm run lint && npm run build
 
 ## Nasazení (Vercel)
 
-Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, build command `npm run vercel-build`, proměnné z `.env.example` jako *sensitive*. V Neonu přidat produkční adresu do *Auth → trusted domains*. Postup krok za krokem: `PLAYBOOK.md` v `oom-repa/factory`.
+Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, build command `npm run vercel-build`, proměnné z `.env.example` jako *sensitive* (`ADMIN_EMAILS` a `ALLOWED_EMAILS` jako *plain*, bez `ALLOWED_EMAILS` se nikdo nezaregistruje). V Neonu přidat produkční adresu do *Auth → trusted domains*. Postup krok za krokem: `PLAYBOOK.md` v `oom-repa/factory`.

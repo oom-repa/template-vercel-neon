@@ -1,0 +1,13 @@
+/**
+ * Smí se e-mail zaregistrovat? `list` je obsah env `ALLOWED_EMAILS`: čárkami oddělené
+ * celé e-maily (`jan@firma.cz`) nebo domény začínající `@` (`@firma.cz`).
+ * Prázdný nebo chybějící seznam = registrace pro nikoho.
+ */
+export function isEmailAllowed(email: string, list: string | undefined): boolean {
+  const address = email.trim().toLowerCase();
+  const domain = address.slice(address.lastIndexOf("@"));
+  return (list ?? "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .some((item) => item !== "" && (item === address || (item.startsWith("@") && item === domain)));
+}
