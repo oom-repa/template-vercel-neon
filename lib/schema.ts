@@ -1,4 +1,4 @@
-import { date, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { FeedbackKind, FeedbackRating } from "./feedback-format";
 
 // Zrcadlí migrations/*.sql – tabulky se zakládají migracemi, ne Drizzlem.
@@ -39,4 +39,13 @@ export const feedback = pgTable("feedback", {
   viewport: text("viewport"),
   lastError: text("last_error"),
   githubIssueUrl: text("github_issue_url"),
+});
+
+// Měření používání (lib/analytics.ts, migrations/004_app_events.sql).
+export const appEvents = pgTable("app_events", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  name: text("name").notNull(),
+  userId: text("user_id"),
+  demo: boolean("demo").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

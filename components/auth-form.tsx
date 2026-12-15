@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { DemoButtons } from "@/components/demo-buttons";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState("");
@@ -35,8 +36,26 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     <form onSubmit={submit} className="mx-auto mt-16 flex max-w-sm flex-col gap-3 px-4">
       <h1 className="text-2xl font-bold">{mode === "sign-up" ? "Registrace" : "Přihlášení"}</h1>
       {mode === "sign-up" && <input name="name" placeholder="Jméno" required className="input" />}
-      <input name="email" type="email" placeholder="E-mail" required className="input" />
-      <input name="password" type="password" placeholder="Heslo (aspoň 8 znaků)" minLength={8} required className="input" />
+      {/* Při přihlášení type="text", aby prošla i demo jména jako „uzivatel.adam“ (na demo účet je přeloží server). */}
+      <input
+        name="email"
+        type={mode === "sign-up" ? "email" : "text"}
+        inputMode="email"
+        autoCapitalize="none"
+        autoComplete="username"
+        placeholder={mode === "sign-up" ? "E-mail" : "E-mail nebo demo jméno"}
+        required
+        className="input"
+      />
+      <input
+        name="password"
+        type="password"
+        placeholder={mode === "sign-up" ? "Heslo (aspoň 8 znaků)" : "Heslo"}
+        minLength={mode === "sign-up" ? 8 : undefined}
+        autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
+        required
+        className="input"
+      />
       {error && <p className="text-red-600">{error}</p>}
       <button disabled={pending} className="btn-primary">
         {mode === "sign-up" ? "Zaregistrovat" : "Přihlásit"}
@@ -46,9 +65,17 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           Už mám účet
         </Link>
       ) : (
-        <Link href="/auth/sign-up" className="text-sm text-slate-500">
-          Nemám účet – registrace
-        </Link>
+        <>
+          <Link href="/auth/forgot-password" className="text-sm text-slate-500">
+            Zapomenuté heslo
+          </Link>
+          <Link href="/auth/sign-up" className="text-sm text-slate-500">
+            Nemám účet – registrace
+          </Link>
+          <div className="mt-4 border-t border-slate-200 pt-4">
+            <DemoButtons />
+          </div>
+        </>
       )}
     </form>
   );
