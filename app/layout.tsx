@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
-import { currentUser } from "@/lib/auth";
+import { currentUser, isAdmin } from "@/lib/auth";
 import { FeedbackButton } from "@/components/feedback";
 import { SignOutButton } from "@/components/sign-out-button";
 import "./globals.css";
@@ -20,6 +21,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <span className="ml-auto text-sm">
             {user ? (
               <span className="flex gap-3">
+                {isAdmin(user) && (
+                  <Link href="/admin/statistiky" className="text-slate-600 hover:text-slate-900">
+                    Statistiky
+                  </Link>
+                )}
                 <span className="text-slate-500">{user.email}</span>
                 <SignOutButton />
               </span>
@@ -30,6 +36,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main>{children}</main>
         <FeedbackButton />
+        {/* Vercel Web Analytics: návštěvy bez cookies (není potřeba cookie lišta); data až po zapnutí v projektu. */}
+        <Analytics />
       </body>
     </html>
   );
